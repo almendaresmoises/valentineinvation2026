@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Valentine Invite</title>
+  <style>
+    :root{
+      --bg1:#fff0f6;
+      --bg2:#ffe3ee;
+      --card:#ffffffcc;
+      --border:#ffd0e2;
+      --text:#3a0b1e;
+      --muted:#6b2a44;
+
+      --yes:#ff2d83;
+      --yes2:#b285ff;
+      --no:#ffffff;
+      --noBorder:#f2b2cb;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(900px 520px at 20% 20%, #ffd3e7, transparent 55%),
+        radial-gradient(900px 520px at 80% 30%, #dbc7ff, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    .wrap{
+      height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+      position:relative;
+    }
+
+    .card{
+      width:min(760px, 92vw);
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      box-shadow: 0 18px 50px rgba(60,10,30,.12);
+      text-align:center;
+    }
+
+    h1{
+      margin: 4px 0 10px;
+      font-size: clamp(34px, 5vw, 56px);
+      letter-spacing: -0.5px;
+    }
+
+    .sub{
+      margin:0 auto 18px;
+      max-width: 55ch;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .row{
+      display:flex;
+      justify-content:center;
+      gap: 12px;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+
+    button{
+      border:none;
+      cursor:pointer;
+      font-weight: 700;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-size: 16px;
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+      user-select:none;
+    }
+
+    #yesBtn{
+      color: white;
+      background: linear-gradient(135deg, var(--yes), var(--yes2));
+      box-shadow: 0 10px 18px rgba(255,45,131,.20);
+    }
+    #yesBtn:hover{ transform: translateY(-1px); }
+
+    .playground{
+      margin: 14px auto 0;
+      width: min(520px, 92%);
+      height: 90px;
+      border-radius: 16px;
+      border:1px dashed var(--noBorder);
+      background: rgba(255,255,255,.55);
+      position:relative;
+      overflow:hidden;
+    }
+
+    #noBtn{
+      position:absolute;
+      left: 16px;
+      top: 20px;
+      background: var(--no);
+      border:1px solid var(--noBorder);
+      color: var(--text);
+      box-shadow: 0 10px 18px rgba(60,10,30,.10);
+      transform: translateZ(0) scale(1);
+      will-change: left, top, transform;
+    }
+
+    .no-gone{
+      display:none;
+    }
+
+    .hint{
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .overlay{
+      position:fixed; inset:0;
+      display:grid;
+      place-items:center;
+      background: rgba(255, 240, 246, .75);
+      backdrop-filter: blur(6px);
+      opacity:0;
+      pointer-events:none;
+      transition: opacity .2s ease;
+    }
+    .overlay.show{
+      opacity:1;
+      pointer-events:auto;
+    }
+    .modal{
+      width:min(620px, 92vw);
+      background: #ffffffdd;
+      border:1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align:center;
+      box-shadow: 0 18px 50px rgba(60,10,30,.12);
+    }
+    .modal h2{
+      margin: 0 0 8px;
+      font-size: clamp(26px, 4vw, 40px);
+    }
+    .modal p{
+      margin: 0 0 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    #closeBtn{
+      background: white;
+      border:1px solid var(--noBorder);
+      color: var(--text);
+      box-shadow: 0 10px 18px rgba(60,10,30,.10);
+    }
+
+    /* Flower particles layer */
+    .fx{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    .flower{
+      position:absolute;
+      width: 22px;
+      height: 22px;
+      transform: translate(-50%, -50%) scale(.6);
+      opacity:0;
+      animation: burst 1100ms ease-out forwards;
+      filter: drop-shadow(0 10px 14px rgba(60,10,30,.12));
+    }
+    @keyframes burst{
+      0%   { opacity:0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
+      15%  { opacity:1; transform: translate(-50%, -50%) scale(1.1) rotate(15deg); }
+      100% { opacity:0; transform: translate(var(--dx), var(--dy)) scale(1.25) rotate(140deg); }
+    }
+
+    .petal{
+      position:absolute;
+      inset:0;
+      border-radius: 60% 40% 60% 40%;
+      transform-origin: 50% 80%;
+      border: 1px solid rgba(255,255,255,.35);
+    }
+    .center{
+      position:absolute;
+      left:50%; top:50%;
+      width: 30%;
+      height: 30%;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 30%, #fff, #ffd36e, #ffb15a);
+      border: 1px solid rgba(255,255,255,.5);
+    }
+
+    .lily .petal{ background: linear-gradient(135deg, #b285ff, #ff4fa6); }
+    .daisy .petal{ background: linear-gradient(135deg, #ffffff, #ffd3e7); }
+    .rose .petal{
+      background: linear-gradient(135deg, #ff2d83, #b285ff);
+      border-radius: 55% 45% 60% 40%;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Will you be my Valentine? 💌</h1>
+      <p class="sub">A simple question, but a big yes would make my day.</p>
+
+      <div class="row">
+        <button id="yesBtn">Yes 💖</button>
+      </div>
+
+      <div class="playground" id="playground">
+        <button id="noBtn">No 🙃</button>
+      </div>
+
+      <div class="hint" id="hint">DONT CLICK “No” 😄</div>
+    </div>
+  </div>
+
+  <div class="fx" id="fx"></div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Yay! 🌸</h2>
+      <p>It’s a date. I’ll bring the flowers and the kilig.</p>
+      <button id="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const playground = document.getElementById("playground");
+    const fx = document.getElementById("fx");
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+    const hint = document.getElementById("hint");
+
+    // -------- NO button: run farther + shrink each hover ----------
+    let noScale = 1.0;
+    const SHRINK_FACTOR = 0.88;   // each hover
+    const MIN_SCALE = 0.18;       // disappear threshold
+    const CANDIDATES = 16;        // tries to find far position
+
+    function pickFarthestPositionFromCursor(cursorX, cursorY) {
+      const pad = 12;
+
+      const pg = playground.getBoundingClientRect();
+      const b  = noBtn.getBoundingClientRect();
+
+      const maxX = pg.width - b.width - pad;
+      const maxY = pg.height - b.height - pad;
+
+      // If the playground is too small, just clamp
+      const clamp = (n, mn, mx) => Math.max(mn, Math.min(mx, n));
+
+      let best = { x: pad, y: pad, score: -Infinity };
+
+      for (let i = 0; i < CANDIDATES; i++) {
+        const x = pad + Math.random() * Math.max(0, maxX);
+        const y = pad + Math.random() * Math.max(0, maxY);
+
+        // Convert to viewport coords (button center) to measure distance
+        const cx = pg.left + x + b.width / 2;
+        const cy = pg.top  + y + b.height / 2;
+        const dist = Math.hypot(cx - cursorX, cy - cursorY);
+
+        // Also discourage being too close to edges (looks nicer)
+        const edgePenalty =
+          Math.min(x, maxX - x, y, maxY - y) * 0.25;
+
+        const score = dist + edgePenalty;
+        if (score > best.score) best = { x, y, score };
+      }
+
+      best.x = clamp(best.x, pad, Math.max(pad, maxX));
+      best.y = clamp(best.y, pad, Math.max(pad, maxY));
+      return best;
+    }
+
+    function flee(e) {
+      if (noBtn.classList.contains("no-gone")) return;
+
+      // shrink first
+      noScale *= SHRINK_FACTOR;
+
+      if (noScale <= MIN_SCALE) {
+        noBtn.classList.add("no-gone");
+        hint.textContent = "Okay okay… no is gone 😅 So… Yes? 💖";
+        return;
+      }
+
+      noBtn.style.transform = `scale(${noScale.toFixed(3)})`;
+
+      // use real cursor position (touch + mouse supported)
+      const pt = (e.touches && e.touches[0]) ? e.touches[0] : e;
+      const cursorX = pt.clientX ?? (window.innerWidth / 2);
+      const cursorY = pt.clientY ?? (window.innerHeight / 2);
+
+      const pos = pickFarthestPositionFromCursor(cursorX, cursorY);
+
+      noBtn.style.transition = "left 140ms ease, top 140ms ease, transform 120ms ease";
+      noBtn.style.left = pos.x + "px";
+      noBtn.style.top  = pos.y + "px";
+    }
+
+    noBtn.addEventListener("mouseenter", flee);
+    noBtn.addEventListener("mousemove", flee); // extra: keeps fleeing if cursor is still on it
+    noBtn.addEventListener("touchstart", (e) => { e.preventDefault(); flee(e); }, { passive:false });
+
+    // place it once
+    requestAnimationFrame(() => {
+      const pos = pickFarthestPositionFromCursor(window.innerWidth/2, window.innerHeight/2);
+      noBtn.style.left = pos.x + "px";
+      noBtn.style.top  = pos.y + "px";
+    });
+
+    // -------- YES button: flower burst ----------
+    function makeFlower(x, y, type) {
+      const el = document.createElement("div");
+      el.className = "flower " + type;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      const dx = (Math.random() * 260 - 130);
+      const dy = (Math.random() * 220 - 80);
+      el.style.setProperty("--dx", `calc(${x}px + ${dx}px)`);
+      el.style.setProperty("--dy", `calc(${y}px + ${dy}px)`);
+
+      const s = 16 + Math.random() * 22;
+      el.style.width = s + "px";
+      el.style.height = s + "px";
+
+      const petals = (type === "lily") ? 6 : (type === "rose") ? 8 : 10;
+      for (let i = 0; i < petals; i++) {
+        const p = document.createElement("div");
+        p.className = "petal";
+        p.style.transform = `rotate(${(360 / petals) * i}deg)`;
+        el.appendChild(p);
+      }
+      const c = document.createElement("div");
+      c.className = "center";
+      el.appendChild(c);
+
+      fx.appendChild(el);
+      el.addEventListener("animationend", () => el.remove());
+      setTimeout(() => el.remove(), 1600);
+    }
+
+    function flowerBurst(originEl) {
+      const r = originEl.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+
+      const count = 40;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const radius = 10 + Math.random() * 160;
+        const x = cx + Math.cos(angle) * radius;
+        const y = cy + Math.sin(angle) * radius;
+
+        const p = Math.random();
+        const type = (p < 0.5) ? "lily" : (p < 0.75) ? "rose" : "daisy";
+
+        setTimeout(() => makeFlower(x, y, type), i * 12);
+      }
+    }
+
+    yesBtn.addEventListener("click", () => {
+      flowerBurst(yesBtn);
+      overlay.classList.add("show");
+    });
+
+    closeBtn.addEventListener("click", () => overlay.classList.remove("show"));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") overlay.classList.remove("show");
+    });
+  </script>
+</body>
+</html>
